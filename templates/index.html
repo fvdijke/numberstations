@@ -25,6 +25,7 @@
     <div>Totaal: <b>{{ total }}</b></div>
     <div>Actief: <b>{{ active_count }}</b></div>
     <div>Inactief: <b>{{ total - active_count }}</b></div>
+    <button type="button" class="btn danger" id="exit-btn" style="display:none" title="Programma afsluiten">Afsluiten</button>
   </div>
 </header>
 
@@ -246,6 +247,15 @@
     map.setView(initialCenter, initialZoom);
   });
 })();
+</script>
+<script>
+window.addEventListener('pywebviewready', function () {
+  var exitBtn = document.getElementById('exit-btn');
+  exitBtn.style.display = '';
+  exitBtn.addEventListener('click', function () {
+    window.pywebview.api.exit();
+  });
+});
 </script>
 </body>
 </html>

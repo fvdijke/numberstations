@@ -823,13 +823,29 @@ def _save_station(station_id):
     db.commit()
 
 
-if __name__ == "__main__":
-    init_db()
-    if getattr(sys, "frozen", False):
-        import threading
-        import webbrowser
+class _WebviewApi:
+    def exit(self):
+        import webview
 
-        threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
-        app.run(port=5000)
-    else:
-        app.run(debug=True, port=5000)
+        webview.windows[0].destroy()
+
+
+if __name__ == "__main__":
+    import threading
+
+    import webview
+
+    init_db()
+    threading.Thread(
+        target=lambda: app.run(port=5000, use_reloader=False, threaded=True),
+        daemon=True,
+    ).start()
+    webview.create_window(
+        "Numberstation Monitor",
+        "http://127.0.0.1:5000",
+        width=1280,
+        height=860,
+        min_size=(900, 600),
+        js_api=_WebviewApi(),
+    )
+    webview.start()

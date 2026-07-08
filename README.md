@@ -1,7 +1,7 @@
 # Numberstation Monitor
 <img width="2840" height="1606" alt="numberstationsmonitor" src="https://github.com/user-attachments/assets/b219d5fd-2895-4b19-aed8-62e7341b502f" />
 
-Een lokale Flask-webapp voor het bijhouden van HF "number stations" (spionage-, militaire, diplomatieke en utility-zenders): militair &middot; diplomatiek &middot; inlichtingendienst.
+Een standalone desktopprogramma (Flask-backend in een eigen native venster, geen browser nodig) voor het bijhouden van HF "number stations" (spionage-, militaire, diplomatieke en utility-zenders): militair &middot; diplomatiek &middot; inlichtingendienst.
 
 De app bevat een gevulde database met publiek gedocumenteerde stations (bronnen: [priyom.org](https://priyom.org), [ENIGMA 2000](https://enigma2000.mimuw.edu.pl/), Wikipedia), met naam, type, land, frequentie, zendschema en een interactieve kaart.
 
@@ -12,21 +12,22 @@ De app bevat een gevulde database met publiek gedocumenteerde stations (bronnen:
 - Live "on air"-indicatie: een best-effort inschatting of een station volgens zijn eigen schema nu zou moeten uitzenden (UTC)
 - Stations toevoegen, bewerken en verwijderen via een formulier
 - SQLite-database, automatisch aangemaakt en gevuld bij eerste start
+- Draait in een eigen programmavenster (via pywebview/WebView2), inclusief een Afsluiten-knop — geen browser nodig
 
 ## Starten vanuit broncode
 
-Vereist Python 3.
+Vereist Python 3 en Windows (voor de WebView2-venstercomponent).
 
 ```bash
-pip install flask
+pip install flask pywebview
 python app.py
 ```
 
-Open daarna [http://127.0.0.1:5000](http://127.0.0.1:5000) in de browser.
+Er verschijnt een eigen programmavenster; er hoeft geen browser geopend te worden.
 
 ## Starten als standalone exe
 
-Zie de [Releases](../../releases) pagina voor een kant-en-klare Windows-exe. Dubbelklikken start de lokale server en opent automatisch de browser.
+Zie de [Releases](../../releases) pagina voor een kant-en-klare Windows-exe. Dubbelklikken opent direct het programmavenster.
 
 ## Projectstructuur
 

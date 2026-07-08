@@ -15,6 +15,7 @@
       {{ 'Station bewerken' if station else 'Nieuw station' }}
     </h1>
   </div>
+  <button type="button" class="btn danger" id="exit-btn" style="display:none" title="Programma afsluiten">Afsluiten</button>
 </header>
 
 <main class="form-page">
@@ -76,5 +77,14 @@
     </form>
   </div>
 </main>
+<script>
+window.addEventListener('pywebviewready', function () {
+  var exitBtn = document.getElementById('exit-btn');
+  exitBtn.style.display = '';
+  exitBtn.addEventListener('click', function () {
+    window.pywebview.api.exit();
+  });
+});
+</script>
 </body>
 </html>
