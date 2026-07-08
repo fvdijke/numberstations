@@ -13,6 +13,7 @@ De app bevat een gevulde database met publiek gedocumenteerde stations (bronnen:
 - Stations toevoegen, bewerken en verwijderen via een formulier
 - SQLite-database, automatisch aangemaakt en gevuld bij eerste start
 - Draait in een eigen programmavenster (via pywebview/WebView2), inclusief een Afsluiten-knop — geen browser nodig
+- Tweetalige interface (Nederlands/Engels) met vlaggetjes om te wisselen; keuze wordt onthouden. Engels is de standaardtaal
 
 ## Starten vanuit broncode
 
