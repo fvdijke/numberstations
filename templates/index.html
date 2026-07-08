@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Numberstation Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<header class="top">
+  <div>
+    <h1>
+      <svg class="icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a1 1 0 0 1 1 1v2.06A8.001 8.001 0 0 1 20 13a1 1 0 1 1-2 0 6 6 0 0 0-5-5.92V9a1 1 0 1 1-2 0V7.08A6 6 0 0 0 6 13a1 1 0 1 1-2 0 8.001 8.001 0 0 1 7-7.94V3a1 1 0 0 1 1-1zm0 8a3 3 0 0 1 3 3c0 1.06-.55 1.99-1.38 2.53L15 22h-2l-.5-4.03a3.02 3.02 0 0 1-1 0L11 22H9l1.38-6.47A2.99 2.99 0 0 1 9 13a3 3 0 0 1 3-3z"/></svg>
+      Numberstation Monitor
+    </h1>
+    <div class="subtitle">Spy &middot; Militair &middot; Diplomatiek — HF Number Stations Tracker</div>
+  </div>
+  <div class="stats">
+    <div>Totaal: <b>{{ total }}</b></div>
+    <div>Actief: <b>{{ active_count }}</b></div>
+    <div>Inactief: <b>{{ total - active_count }}</b></div>
+  </div>
+</header>
+
+<main>
+  <div class="panel">
+    <form class="toolbar" method="get" action="{{ url_for('index') }}">
+      <input type="hidden" name="sort" value="{{ sort }}">
+      <input type="hidden" name="dir" value="{{ direction }}">
+      <div class="field">
+        <label for="q">Zoeken</label>
+        <input type="text" id="q" name="q" placeholder="naam of omschrijving..." value="{{ q }}">
+      </div>
+      <div class="field">
+        <label for="type">Type</label>
+        <select id="type" name="type">
+          <option value="">Alle types</option>
+          {% for t in all_types %}
+          <option value="{{ t }}" {% if t == type_filter %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="country">Land</label>
+        <select id="country" name="country">
+          <option value="">Alle landen</option>
+          {% for c in all_countries %}
+          <option value="{{ c }}" {% if c == country_filter %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="active">Status</label>
+        <select id="active" name="active">
+          <option value="">Alle statussen</option>
+          <option value="1" {% if active_filter == '1' %}selected{% endif %}>Actief</option>
+          <option value="0" {% if active_filter == '0' %}selected{% endif %}>Inactief</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.29 14.29l4.7 4.7 1.42-1.42-4.7-4.7A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
+        Filter
+      </button>
+      <a class="btn" href="{{ url_for('index') }}">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5V2L7 7l5 5V9a5 5 0 11-4.9 6H4.05A7 7 0 1012 5z"/></svg>
+        Reset
+      </a>
+      <a class="btn" href="{{ url_for('new_station') }}" style="margin-left:auto;">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        Nieuw station
+      </a>
+    </form>
+  </div>
+
+  <div class="panel" style="padding:0;">
+    <div id="station-map"></div>
+  </div>
+
+  <div class="panel" style="padding:0;">
+    {% if stations %}
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          {% for col, label in [('name','Naam'), ('type','Type'), ('country','Land'), ('schedule','Uitzendtijden'), ('active','Status'), ('status','Live')] %}
+          <th>
+            <a href="{{ url_for('index', q=q, type=type_filter, country=country_filter, active=active_filter, sort=col, dir='desc' if sort==col and direction=='asc' else 'asc') }}">
+              {{ label }}
+              {% if sort == col %}
+                {% if direction == 'asc' %}&#9650;{% else %}&#9660;{% endif %}
+              {% endif %}
+            </a>
+          </th>
+          {% endfor %}
+          <th>Omschrijving</th>
+          <th>Frequentie</th>
+          <th>Acties</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stations %}
+        <tr>
+          <td class="station-name">{{ s['name'] }}</td>
+          <td><span class="badge type">{{ s['type'] }}</span></td>
+          <td>{{ s['country'] }}</td>
+          <td>{{ s['schedule'] }}</td>
+          <td>
+            {% if s['active'] %}
+            <span class="badge active">
+              <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
+              Actief
+            </span>
+            {% else %}
+            <span class="badge inactive">
+              <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
+              Inactief
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            {% set status = broadcast_status(s['schedule'], s['active']) %}
+            {% if status == 'online' %}
+            <span class="badge active">
+              <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
+              ONLINE
+            </span>
+            {% elif status == 'offline' %}
+            <span class="badge inactive">
+              <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
+              OFFLINE
+            </span>
+            {% else %}
+            <span class="badge nb">
+              <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
+              NB
+            </span>
+            {% endif %}
+          </td>
+          <td class="desc-cell">{{ s['description'] }}</td>
+          <td>{{ s['frequency'] }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn ghost" href="{{ url_for('edit_station', station_id=s['id']) }}">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                Bewerk
+              </a>
+              <form class="inline" method="post" action="{{ url_for('delete_station', station_id=s['id']) }}" onsubmit="return confirm('Station \'{{ s['name'] }}\' verwijderen?');">
+                <button class="btn danger" type="submit">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z"/></svg>
+                  Verwijder
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="empty">Geen stations gevonden met deze filters.</div>
+    {% endif %}
+  </div>
+</main>
+
+<script id="map-data" type="application/json">{{ map_stations | tojson }}</script>
+<script>
+(function () {
+  var stations = JSON.parse(document.getElementById('map-data').textContent);
+
+  var initialCenter = [20, 20];
+  var initialZoom = 2;
+
+  var map = L.map('station-map', {
+    worldCopyJump: true,
+    minZoom: 2,
+  }).setView(initialCenter, initialZoom);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 18,
+  }).addTo(map);
+
+  var clusters = L.markerClusterGroup({
+    maxClusterRadius: 45,
+    zoomToBoundsOnClick: true,
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+    iconCreateFunction: function (cluster) {
+      var children = cluster.getAllChildMarkers();
+      var anyActive = children.some(function (m) { return m.options.stationActive; });
+      var cls = anyActive ? 'cluster-dot active' : 'cluster-dot inactive';
+      return L.divIcon({
+        className: '',
+        html: '<span class="' + cls + '">' + cluster.getChildCount() + '</span>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+    },
+  });
+
+  var LIVE_LABELS = { online: 'ONLINE', offline: 'OFFLINE', nb: 'NB' };
+
+  stations.forEach(function (s) {
+    var isLive = s.live === 'online';
+    var cls = isLive ? 'station-dot live' : (s.active ? 'station-dot active' : 'station-dot inactive');
+    var size = isLive ? 18 : 14;
+    var icon = L.divIcon({
+      className: '',
+      html: '<span class="' + cls + '"></span>',
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+    });
+    var marker = L.marker([s.lat, s.lon], { icon: icon, stationActive: !!s.active });
+    var statusLabel = s.active ? 'Actief' : 'Inactief';
+    var liveLabel = LIVE_LABELS[s.live] || 'NB';
+    marker.bindTooltip(
+      '<div class="map-tip">' +
+        '<div class="map-tip-name">' + s.name + '</div>' +
+        '<div class="map-tip-row"><b>' + statusLabel + '</b> &middot; <b>' + liveLabel + '</b> &middot; ' + s.type + '</div>' +
+        '<div class="map-tip-row">' + s.country + '</div>' +
+        (s.frequency ? '<div class="map-tip-row"><b>Frequentie:</b> ' + s.frequency + '</div>' : '') +
+        (s.schedule ? '<div class="map-tip-row"><b>Schema:</b> ' + s.schedule + '</div>' : '') +
+        '</div>',
+      { direction: 'top', offset: [0, -8], sticky: true, className: 'map-tip-wrapper' }
+    );
+
+    if (isLive) {
+      marker.addTo(map);
+    } else {
+      clusters.addLayer(marker);
+    }
+  });
+
+  map.addLayer(clusters);
+
+  map.on('click', function () {
+    map.closePopup();
+    map.setView(initialCenter, initialZoom);
+  });
+})();
+</script>
+</body>
+</html>
