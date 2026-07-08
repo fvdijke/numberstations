@@ -1,4 +1,5 @@
 # Numberstation Monitor
+<img width="2840" height="1606" alt="numberstationsmonitor" src="https://github.com/user-attachments/assets/b219d5fd-2895-4b19-aed8-62e7341b502f" />
 
 Een lokale Flask-webapp voor het bijhouden van HF "number stations" (spionage-, militaire, diplomatieke en utility-zenders): militair &middot; diplomatiek &middot; inlichtingendienst.
 
