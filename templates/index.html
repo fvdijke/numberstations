@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <title>Numberstation Monitor</title>
@@ -18,14 +18,23 @@
     <h1>
       <svg class="icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a1 1 0 0 1 1 1v2.06A8.001 8.001 0 0 1 20 13a1 1 0 1 1-2 0 6 6 0 0 0-5-5.92V9a1 1 0 1 1-2 0V7.08A6 6 0 0 0 6 13a1 1 0 1 1-2 0 8.001 8.001 0 0 1 7-7.94V3a1 1 0 0 1 1-1zm0 8a3 3 0 0 1 3 3c0 1.06-.55 1.99-1.38 2.53L15 22h-2l-.5-4.03a3.02 3.02 0 0 1-1 0L11 22H9l1.38-6.47A2.99 2.99 0 0 1 9 13a3 3 0 0 1 3-3z"/></svg>
       Numberstation Monitor
+      <span class="version">v{{ app_version }}</span>
     </h1>
-    <div class="subtitle">Spy &middot; Militair &middot; Diplomatiek — HF Number Stations Tracker</div>
+    <div class="subtitle">{{ t('app_subtitle') }}</div>
   </div>
   <div class="stats">
-    <div>Totaal: <b>{{ total }}</b></div>
-    <div>Actief: <b>{{ active_count }}</b></div>
-    <div>Inactief: <b>{{ total - active_count }}</b></div>
-    <button type="button" class="btn danger" id="exit-btn" style="display:none" title="Programma afsluiten">Afsluiten</button>
+    <div>{{ t('stat_total') }}: <b>{{ total }}</b></div>
+    <div>{{ t('stat_active') }}: <b>{{ active_count }}</b></div>
+    <div>{{ t('stat_inactive') }}: <b>{{ total - active_count }}</b></div>
+    <div class="lang-switch">
+      <a href="{{ url_for('set_language', code='nl') }}" class="{{ 'active' if lang == 'nl' else '' }}" title="{{ t('lang_nl_title') }}">
+        <svg viewBox="0 0 20 14" width="20" height="14"><rect width="20" height="14" fill="#AE1C28"/><rect y="4.67" width="20" height="9.33" fill="#FFFFFF"/><rect y="9.33" width="20" height="4.67" fill="#21468B"/></svg>
+      </a>
+      <a href="{{ url_for('set_language', code='en') }}" class="{{ 'active' if lang == 'en' else '' }}" title="{{ t('lang_en_title') }}">
+        <svg viewBox="0 0 20 14" width="20" height="14"><rect width="20" height="14" fill="#00247D"/><g stroke="#FFFFFF" stroke-width="2.4"><line x1="0" y1="0" x2="20" y2="14"/><line x1="20" y1="0" x2="0" y2="14"/></g><g stroke="#CF142B" stroke-width="0.8"><line x1="0" y1="0" x2="20" y2="14"/><line x1="20" y1="0" x2="0" y2="14"/></g><g stroke="#FFFFFF" stroke-width="4"><line x1="10" y1="0" x2="10" y2="14"/><line x1="0" y1="7" x2="20" y2="7"/></g><g stroke="#CF142B" stroke-width="2.4"><line x1="10" y1="0" x2="10" y2="14"/><line x1="0" y1="7" x2="20" y2="7"/></g></svg>
+      </a>
+    </div>
+    <button type="button" class="btn danger" id="exit-btn" style="display:none" title="{{ t('exit_title') }}">{{ t('exit_button') }}</button>
   </div>
 </header>
 
@@ -35,46 +44,46 @@
       <input type="hidden" name="sort" value="{{ sort }}">
       <input type="hidden" name="dir" value="{{ direction }}">
       <div class="field">
-        <label for="q">Zoeken</label>
-        <input type="text" id="q" name="q" placeholder="naam of omschrijving..." value="{{ q }}">
+        <label for="q">{{ t('lbl_search') }}</label>
+        <input type="text" id="q" name="q" placeholder="{{ t('search_placeholder') }}" value="{{ q }}">
       </div>
       <div class="field">
-        <label for="type">Type</label>
+        <label for="type">{{ t('lbl_type') }}</label>
         <select id="type" name="type">
-          <option value="">Alle types</option>
-          {% for t in all_types %}
-          <option value="{{ t }}" {% if t == type_filter %}selected{% endif %}>{{ t }}</option>
+          <option value="">{{ t('all_types') }}</option>
+          {% for opt in all_types %}
+          <option value="{{ opt }}" {% if opt == type_filter %}selected{% endif %}>{{ type_label(opt) }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field">
-        <label for="country">Land</label>
+        <label for="country">{{ t('lbl_country') }}</label>
         <select id="country" name="country">
-          <option value="">Alle landen</option>
+          <option value="">{{ t('all_countries') }}</option>
           {% for c in all_countries %}
           <option value="{{ c }}" {% if c == country_filter %}selected{% endif %}>{{ c }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field">
-        <label for="active">Status</label>
+        <label for="active">{{ t('lbl_status') }}</label>
         <select id="active" name="active">
-          <option value="">Alle statussen</option>
-          <option value="1" {% if active_filter == '1' %}selected{% endif %}>Actief</option>
-          <option value="0" {% if active_filter == '0' %}selected{% endif %}>Inactief</option>
+          <option value="">{{ t('all_statuses') }}</option>
+          <option value="1" {% if active_filter == '1' %}selected{% endif %}>{{ t('status_active') }}</option>
+          <option value="0" {% if active_filter == '0' %}selected{% endif %}>{{ t('status_inactive') }}</option>
         </select>
       </div>
       <button class="btn" type="submit">
         <svg class="icon" viewBox="0 0 24 24"><path d="M10 2a8 8 0 105.29 14.29l4.7 4.7 1.42-1.42-4.7-4.7A8 8 0 0010 2zm0 2a6 6 0 110 12 6 6 0 010-12z"/></svg>
-        Filter
+        {{ t('filter_button') }}
       </button>
       <a class="btn" href="{{ url_for('index') }}">
         <svg class="icon" viewBox="0 0 24 24"><path d="M12 5V2L7 7l5 5V9a5 5 0 11-4.9 6H4.05A7 7 0 1012 5z"/></svg>
-        Reset
+        {{ t('reset_button') }}
       </a>
       <a class="btn" href="{{ url_for('new_station') }}" style="margin-left:auto;">
         <svg class="icon" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
-        Nieuw station
+        {{ t('new_station_button') }}
       </a>
     </form>
   </div>
@@ -89,38 +98,38 @@
     <table>
       <thead>
         <tr>
-          {% for col, label in [('name','Naam'), ('type','Type'), ('country','Land'), ('schedule','Uitzendtijden'), ('active','Status'), ('status','Live')] %}
+          {% for col, label_key in [('name','col_name'), ('type','col_type'), ('country','col_country'), ('schedule','col_schedule'), ('active','col_status'), ('status','col_live')] %}
           <th>
             <a href="{{ url_for('index', q=q, type=type_filter, country=country_filter, active=active_filter, sort=col, dir='desc' if sort==col and direction=='asc' else 'asc') }}">
-              {{ label }}
+              {{ t(label_key) }}
               {% if sort == col %}
                 {% if direction == 'asc' %}&#9650;{% else %}&#9660;{% endif %}
               {% endif %}
             </a>
           </th>
           {% endfor %}
-          <th>Omschrijving</th>
-          <th>Frequentie</th>
-          <th>Acties</th>
+          <th>{{ t('col_description') }}</th>
+          <th>{{ t('col_frequency') }}</th>
+          <th>{{ t('col_actions') }}</th>
         </tr>
       </thead>
       <tbody>
         {% for s in stations %}
         <tr>
           <td class="station-name">{{ s['name'] }}</td>
-          <td><span class="badge type">{{ s['type'] }}</span></td>
+          <td><span class="badge type">{{ type_label(s['type']) }}</span></td>
           <td>{{ s['country'] }}</td>
-          <td>{{ s['schedule'] }}</td>
+          <td>{{ s['schedule_display'] }}</td>
           <td>
             {% if s['active'] %}
             <span class="badge active">
               <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
-              Actief
+              {{ t('status_active') }}
             </span>
             {% else %}
             <span class="badge inactive">
               <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
-              Inactief
+              {{ t('status_inactive') }}
             </span>
             {% endif %}
           </td>
@@ -129,17 +138,17 @@
             {% if status == 'online' %}
             <span class="badge active">
               <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
-              ONLINE
+              {{ t('live_online') }}
             </span>
             {% elif status == 'offline' %}
             <span class="badge inactive">
               <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
-              OFFLINE
+              {{ t('live_offline') }}
             </span>
             {% else %}
             <span class="badge nb">
               <svg class="icon" viewBox="0 0 24 24" width="10" height="10"><circle cx="12" cy="12" r="8"/></svg>
-              NB
+              {{ t('live_nb') }}
             </span>
             {% endif %}
           </td>
@@ -149,12 +158,12 @@
             <div class="row-actions">
               <a class="btn ghost" href="{{ url_for('edit_station', station_id=s['id']) }}">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-                Bewerk
+                {{ t('edit_button') }}
               </a>
-              <form class="inline" method="post" action="{{ url_for('delete_station', station_id=s['id']) }}" onsubmit="return confirm('Station \'{{ s['name'] }}\' verwijderen?');">
+              <form class="inline" method="post" action="{{ url_for('delete_station', station_id=s['id']) }}" onsubmit="return confirm('{{ t('delete_confirm_prefix') }}{{ s['name'] }}{{ t('delete_confirm_suffix') }}');">
                 <button class="btn danger" type="submit">
                   <svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-4h6l1 2H8l1-2z"/></svg>
-                  Verwijder
+                  {{ t('delete_button') }}
                 </button>
               </form>
             </div>
@@ -165,7 +174,7 @@
     </table>
     </div>
     {% else %}
-    <div class="empty">Geen stations gevonden met deze filters.</div>
+    <div class="empty">{{ t('empty_results') }}</div>
     {% endif %}
   </div>
 </main>
@@ -207,7 +216,10 @@
     },
   });
 
-  var LIVE_LABELS = { online: 'ONLINE', offline: 'OFFLINE', nb: 'NB' };
+  var LIVE_LABELS = { online: {{ t('live_online') | tojson }}, offline: {{ t('live_offline') | tojson }}, nb: {{ t('live_nb') | tojson }} };
+  var STATUS_LABELS = { active: {{ t('status_active') | tojson }}, inactive: {{ t('status_inactive') | tojson }} };
+  var FREQUENCY_LABEL = {{ t('map_frequency_label') | tojson }};
+  var SCHEDULE_LABEL = {{ t('map_schedule_label') | tojson }};
 
   stations.forEach(function (s) {
     var isLive = s.live === 'online';
@@ -220,15 +232,15 @@
       iconAnchor: [size / 2, size / 2],
     });
     var marker = L.marker([s.lat, s.lon], { icon: icon, stationActive: !!s.active });
-    var statusLabel = s.active ? 'Actief' : 'Inactief';
-    var liveLabel = LIVE_LABELS[s.live] || 'NB';
+    var statusLabel = s.active ? STATUS_LABELS.active : STATUS_LABELS.inactive;
+    var liveLabel = LIVE_LABELS[s.live] || LIVE_LABELS.nb;
     marker.bindTooltip(
       '<div class="map-tip">' +
         '<div class="map-tip-name">' + s.name + '</div>' +
         '<div class="map-tip-row"><b>' + statusLabel + '</b> &middot; <b>' + liveLabel + '</b> &middot; ' + s.type + '</div>' +
         '<div class="map-tip-row">' + s.country + '</div>' +
-        (s.frequency ? '<div class="map-tip-row"><b>Frequentie:</b> ' + s.frequency + '</div>' : '') +
-        (s.schedule ? '<div class="map-tip-row"><b>Schema:</b> ' + s.schedule + '</div>' : '') +
+        (s.frequency ? '<div class="map-tip-row"><b>' + FREQUENCY_LABEL + '</b> ' + s.frequency + '</div>' : '') +
+        (s.schedule ? '<div class="map-tip-row"><b>' + SCHEDULE_LABEL + '</b> ' + s.schedule + '</div>' : '') +
         '</div>',
       { direction: 'top', offset: [0, -8], sticky: true, className: 'map-tip-wrapper' }
     );

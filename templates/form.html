@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="nl">
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
-<title>{{ 'Bewerk' if station else 'Nieuw' }} station — Numberstation Monitor</title>
+<title>{{ t('form_title_edit') if station else t('form_title_new') }} — Numberstation Monitor</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -12,10 +12,21 @@
   <div>
     <h1>
       <svg class="icon" viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a1 1 0 0 1 1 1v2.06A8.001 8.001 0 0 1 20 13a1 1 0 1 1-2 0 6 6 0 0 0-5-5.92V9a1 1 0 1 1-2 0V7.08A6 6 0 0 0 6 13a1 1 0 1 1-2 0 8.001 8.001 0 0 1 7-7.94V3a1 1 0 0 1 1-1zm0 8a3 3 0 0 1 3 3c0 1.06-.55 1.99-1.38 2.53L15 22h-2l-.5-4.03a3.02 3.02 0 0 1-1 0L11 22H9l1.38-6.47A2.99 2.99 0 0 1 9 13a3 3 0 0 1 3-3z"/></svg>
-      {{ 'Station bewerken' if station else 'Nieuw station' }}
+      {{ t('form_title_edit') if station else t('form_title_new') }}
+      <span class="version">v{{ app_version }}</span>
     </h1>
   </div>
-  <button type="button" class="btn danger" id="exit-btn" style="display:none" title="Programma afsluiten">Afsluiten</button>
+  <div class="header-actions">
+    <div class="lang-switch">
+      <a href="{{ url_for('set_language', code='nl') }}" class="{{ 'active' if lang == 'nl' else '' }}" title="{{ t('lang_nl_title') }}">
+        <svg viewBox="0 0 20 14" width="20" height="14"><rect width="20" height="14" fill="#AE1C28"/><rect y="4.67" width="20" height="9.33" fill="#FFFFFF"/><rect y="9.33" width="20" height="4.67" fill="#21468B"/></svg>
+      </a>
+      <a href="{{ url_for('set_language', code='en') }}" class="{{ 'active' if lang == 'en' else '' }}" title="{{ t('lang_en_title') }}">
+        <svg viewBox="0 0 20 14" width="20" height="14"><rect width="20" height="14" fill="#00247D"/><g stroke="#FFFFFF" stroke-width="2.4"><line x1="0" y1="0" x2="20" y2="14"/><line x1="20" y1="0" x2="0" y2="14"/></g><g stroke="#CF142B" stroke-width="0.8"><line x1="0" y1="0" x2="20" y2="14"/><line x1="20" y1="0" x2="0" y2="14"/></g><g stroke="#FFFFFF" stroke-width="4"><line x1="10" y1="0" x2="10" y2="14"/><line x1="0" y1="7" x2="20" y2="7"/></g><g stroke="#CF142B" stroke-width="2.4"><line x1="10" y1="0" x2="10" y2="14"/><line x1="0" y1="7" x2="20" y2="7"/></g></svg>
+      </a>
+    </div>
+    <button type="button" class="btn danger" id="exit-btn" style="display:none" title="{{ t('exit_title') }}">{{ t('exit_button') }}</button>
+  </div>
 </header>
 
 <main class="form-page">
@@ -23,56 +34,76 @@
     <form method="post">
       <div class="form-grid">
         <div class="field">
-          <label for="name">Naam</label>
+          <label for="name">{{ t('lbl_name') }} (NL)</label>
           <input type="text" id="name" name="name" required value="{{ station['name'] if station else '' }}">
         </div>
         <div class="field">
-          <label for="type">Type</label>
+          <label for="name_en">{{ t('lbl_name') }} (EN)</label>
+          <input type="text" id="name_en" name="name_en" value="{{ station['name_en'] if station else '' }}">
+        </div>
+        <div class="field">
+          <label for="type">{{ t('lbl_type') }}</label>
           <select id="type" name="type">
-            {% for t in types %}
-            <option value="{{ t }}" {% if station and station['type'] == t %}selected{% endif %}>{{ t }}</option>
+            {% for opt in types %}
+            <option value="{{ opt }}" {% if station and station['type'] == opt %}selected{% endif %}>{{ type_label(opt) }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="field">
-          <label for="country">Land</label>
+          <label for="country">{{ t('lbl_country') }} (NL)</label>
           <input type="text" id="country" name="country" value="{{ station['country'] if station else '' }}">
         </div>
         <div class="field">
-          <label for="frequency">Frequentie</label>
-          <input type="text" id="frequency" name="frequency" placeholder="bv. 4625 kHz" value="{{ station['frequency'] if station else '' }}">
-        </div>
-        <div class="field full">
-          <label for="schedule">Uitzendtijden</label>
-          <input type="text" id="schedule" name="schedule" placeholder="bv. dagelijks 20:00-21:00 UTC" value="{{ station['schedule'] if station else '' }}">
+          <label for="country_en">{{ t('lbl_country') }} (EN)</label>
+          <input type="text" id="country_en" name="country_en" value="{{ station['country_en'] if station else '' }}">
         </div>
         <div class="field">
-          <label for="latitude">Breedtegraad (lat)</label>
-          <input type="text" id="latitude" name="latitude" placeholder="bv. 55.7558" value="{{ station['latitude'] if station and station['latitude'] is not none else '' }}">
+          <label for="frequency">{{ t('lbl_frequency') }} (NL)</label>
+          <input type="text" id="frequency" name="frequency" placeholder="{{ t('field_frequency_placeholder') }}" value="{{ station['frequency'] if station else '' }}">
         </div>
         <div class="field">
-          <label for="longitude">Lengtegraad (lon)</label>
-          <input type="text" id="longitude" name="longitude" placeholder="bv. 37.6173" value="{{ station['longitude'] if station and station['longitude'] is not none else '' }}">
+          <label for="frequency_en">{{ t('lbl_frequency') }} (EN)</label>
+          <input type="text" id="frequency_en" name="frequency_en" placeholder="{{ t('field_frequency_placeholder') }}" value="{{ station['frequency_en'] if station else '' }}">
         </div>
         <div class="field full">
-          <label for="description">Omschrijving</label>
+          <label for="schedule">{{ t('lbl_schedule') }} (NL)</label>
+          <input type="text" id="schedule" name="schedule" placeholder="{{ t('field_schedule_placeholder') }}" value="{{ station['schedule'] if station else '' }}">
+        </div>
+        <div class="field full">
+          <label for="schedule_en">{{ t('lbl_schedule') }} (EN)</label>
+          <input type="text" id="schedule_en" name="schedule_en" placeholder="{{ t('field_schedule_placeholder') }}" value="{{ station['schedule_en'] if station else '' }}">
+        </div>
+        <div class="field">
+          <label for="latitude">{{ t('lbl_lat') }}</label>
+          <input type="text" id="latitude" name="latitude" placeholder="{{ t('field_lat_placeholder') }}" value="{{ station['latitude'] if station and station['latitude'] is not none else '' }}">
+        </div>
+        <div class="field">
+          <label for="longitude">{{ t('lbl_lon') }}</label>
+          <input type="text" id="longitude" name="longitude" placeholder="{{ t('field_lon_placeholder') }}" value="{{ station['longitude'] if station and station['longitude'] is not none else '' }}">
+        </div>
+        <div class="field full">
+          <label for="description">{{ t('lbl_description') }} (NL)</label>
           <textarea id="description" name="description" rows="5">{{ station['description'] if station else '' }}</textarea>
         </div>
         <div class="field full">
-          <label for="source">Bron / notitie</label>
+          <label for="description_en">{{ t('lbl_description') }} (EN)</label>
+          <textarea id="description_en" name="description_en" rows="5">{{ station['description_en'] if station else '' }}</textarea>
+        </div>
+        <div class="field full">
+          <label for="source">{{ t('lbl_source') }}</label>
           <input type="text" id="source" name="source" value="{{ station['source'] if station else '' }}">
         </div>
         <div class="field full checkbox-row">
           <input type="checkbox" id="active" name="active" {% if not station or station['active'] %}checked{% endif %}>
-          <label for="active" style="text-transform:none;letter-spacing:0;font-size:0.85rem;">Station is momenteel actief</label>
+          <label for="active" style="text-transform:none;letter-spacing:0;font-size:0.85rem;">{{ t('field_active_label') }}</label>
         </div>
       </div>
       <div class="form-actions">
         <button class="btn" type="submit">
           <svg class="icon" viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zM7 7V5h8v2H7z"/></svg>
-          Opslaan
+          {{ t('save_button') }}
         </button>
-        <a class="btn ghost" href="{{ url_for('index') }}">Annuleren</a>
+        <a class="btn ghost" href="{{ url_for('index') }}">{{ t('cancel_button') }}</a>
       </div>
     </form>
   </div>

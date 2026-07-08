@@ -66,6 +66,16 @@ header.top .subtitle {
   margin-top: 0.2rem;
 }
 
+header.top .version {
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  text-shadow: none;
+  text-transform: none;
+  font-weight: normal;
+  align-self: flex-end;
+}
+
 .stats {
   display: flex;
   gap: 1.5rem;
@@ -74,6 +84,21 @@ header.top .subtitle {
 }
 
 .stats b { color: var(--yellow); }
+
+.lang-switch { display: flex; gap: 0.5rem; align-items: center; }
+.lang-switch a {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  opacity: 0.4;
+  filter: grayscale(70%);
+  transition: opacity 0.15s, filter 0.15s, border-color 0.15s;
+}
+.lang-switch a:hover { opacity: 0.8; }
+.lang-switch a.active { opacity: 1; filter: none; border-color: var(--amber-dim); }
+
+.header-actions { display: flex; align-items: center; gap: 1rem; }
 
 main {
   padding: 1.5rem 2rem 3rem;
