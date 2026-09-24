@@ -18,7 +18,7 @@ else:
 
 DB_PATH = DATA_DIR / "stations.db"
 
-APP_VERSION = "1.2"
+APP_VERSION = "1.3"
 
 app = Flask(
     __name__,

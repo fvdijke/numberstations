@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>Numberstation Monitor</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.Default.css') }}">
+<script src="{{ url_for('static', filename='vendor/leaflet.markercluster.js') }}"></script>
 </head>
 <body>
 <div class="scanlines"></div>
@@ -190,13 +190,19 @@
   var map = L.map('station-map', {
     worldCopyJump: true,
     minZoom: 2,
+    maxZoom: 8,
   }).setView(initialCenter, initialZoom);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 18,
-  }).addTo(map);
+  // Bundled locally (static/world.geojson) so the map never needs internet
+  // access or an API key, unlike hosted raster tile providers.
+  fetch({{ url_for('static', filename='world.geojson') | tojson }})
+    .then(function (res) { return res.json(); })
+    .then(function (world) {
+      L.geoJSON(world, {
+        style: { fillColor: '#242424', fillOpacity: 1, color: '#3f3f3f', weight: 0.6 },
+        attribution: 'Basemap: Natural Earth',
+      }).addTo(map);
+    });
 
   var clusters = L.markerClusterGroup({
     maxClusterRadius: 45,
