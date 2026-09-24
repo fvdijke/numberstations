@@ -8,7 +8,7 @@ De app bevat een gevulde database met publiek gedocumenteerde stations (bronnen:
 ## Functies
 
 - Overzicht van alle stations met zoeken, filteren (type/land/actief) en sorteren
-- Interactieve wereldkaart (Leaflet) met clustering van zendlocaties
+- Interactieve wereldkaart (Leaflet) met clustering van zendlocaties — volledig offline, landcontouren zijn lokaal gebundeld (geen kaart-API-key of internetverbinding nodig)
 - Live "on air"-indicatie: een best-effort inschatting of een station volgens zijn eigen schema nu zou moeten uitzenden (UTC)
 - Stations toevoegen, bewerken en verwijderen via een formulier
 - SQLite-database, automatisch aangemaakt en gevuld bij eerste start
